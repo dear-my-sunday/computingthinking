@@ -112,15 +112,9 @@ def banner(text):
 
 
 def hud(day):
-    """상단 상태창: 날짜, 교감 게이지, 산소(분위기용)."""
-    total = sum(scores.values())
-    gauge = ""
-    for i in range(10):
-        gauge += "■" if i < total else "□"
-    oxygen = 100.0 - (day - 1) * 11.5          # 실수형: 분위기용 표시
-    info = f" DAY {day}/5  │  교감 {gauge}  │  산소 {oxygen:.1f}%"
+    """상단 상태창: 날짜만 표시한다."""
     print("┌" + "─" * (WIDTH - 2) + "┐")
-    print("│" + pad(info, WIDTH - 2) + "│")
+    print("│" + pad(f" DAY {day}/5", WIDTH - 2) + "│")
     print("└" + "─" * (WIDTH - 2) + "┘")
 
 
