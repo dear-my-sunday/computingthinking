@@ -16,6 +16,7 @@
   동점이면 PRIORITY 순서(아가페 > 우정 > 성애 > 집착)로 정한다.
 """
 
+import shutil
 import sys
 import time
 import unicodedata
@@ -30,7 +31,8 @@ CREW1 = "탐사원1"       # 사전 정의로 설명하는 탐사원
 CREW2 = "탐사원2"       # 영화 줄거리로 설명하는 탐사원
 CREW3 = "탐사원3"       # 아픈 탐사원
 PRIORITY = ["아가페", "우정", "성애", "집착"]   # 리스트: 동점일 때의 우선순위
-WIDTH = 52                                      # 화면 폭(칸)
+# 화면 폭(칸): 터미널 창이 좁으면 거기에 맞춰 줄이고, 최대 52칸으로 쓴다.
+WIDTH = max(30, min(52, shutil.get_terminal_size((80, 24)).columns - 1))
 DELAY = 0.02                                    # 글자 하나가 나오는 시간(초)
 
 scores = {}          # 딕셔너리: 사랑의 종류 -> 점수
