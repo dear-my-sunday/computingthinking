@@ -189,12 +189,6 @@ def title_screen():
     input(center("[ Enter 를 눌러 시작 ]") + " ")
 
 
-def set_speed():
-    global DELAY
-    index = pick("텍스트 속도", ["천천히", "보통", "즉시"])
-    DELAY = (0.04, 0.02, 0.0)[index]       # 튜플에서 속도 선택
-
-
 # ----------------------------------------------------------------------
 # 프롤로그와 1~5일차
 # ----------------------------------------------------------------------
@@ -441,7 +435,6 @@ def play_once():
 
 
 def main():
-    set_speed()
     title_screen()
     while True:
         play_once()
