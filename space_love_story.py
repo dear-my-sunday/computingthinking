@@ -76,14 +76,15 @@ def wrap(text, limit):
     return lines
 
 
-def type_out(line):
+def type_out(line, newline=True):
     """타자기처럼 한 글자씩 출력한다."""
     for ch in line:
         sys.stdout.write(ch)
         sys.stdout.flush()
         if ch != " " and DELAY > 0:
             time.sleep(DELAY)
-    sys.stdout.write("\n")
+    if newline:
+        sys.stdout.write("\n")
 
 
 def pause():
@@ -91,13 +92,14 @@ def pause():
 
 
 def box(speaker, text):
-    """대화창. speaker가 비어 있으면 나레이션."""
+    """대화창. speaker가 비어 있으면 나레이션. 오른쪽 테두리까지 닫는다."""
     head = "┏━ " + speaker + " " if speaker else "┏━"
-    print(head + "━" * max(WIDTH - dwidth(head), 2))
+    print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
     for line in wrap(text, WIDTH - 4):
         sys.stdout.write("┃ ")
-        type_out(line)
-    print("┗" + "━" * (WIDTH - 1))
+        type_out(line, newline=False)
+        sys.stdout.write(" " * (WIDTH - 4 - dwidth(line)) + " ┃\n")
+    print("┗" + "━" * (WIDTH - 2) + "┛")
     pause()
 
 
@@ -114,16 +116,21 @@ def hud(day):
     for i in range(10):
         gauge += "■" if i < total else "□"
     oxygen = 100.0 - (day - 1) * 11.5          # 실수형: 분위기용 표시
-    print(f"┌ DAY {day}/5 ┬ 교감 {gauge} ┬ 산소 {oxygen:.1f}%")
-    print("└" + "─" * (WIDTH - 1))
+    info = f" DAY {day}/5  │  교감 {gauge}  │  산소 {oxygen:.1f}%"
+    print("┌" + "─" * (WIDTH - 2) + "┐")
+    print("│" + pad(info, WIDTH - 2) + "│")
+    print("└" + "─" * (WIDTH - 2) + "┘")
 
 
 def pick(question, labels):
     """번호 메뉴. 올바른 번호가 나올 때까지 다시 묻고, 고른 위치(0부터)를 돌려준다."""
-    print("┏━ " + question + " " + "━" * 12)
+    head = "┏━ " + question + " "
+    print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
     for i, label in enumerate(labels, start=1):
-        print(f"┃  {i}. {label}")
-    print("┗" + "━" * (WIDTH - 1))
+        for n, part in enumerate(wrap(f"{i}. {label}", WIDTH - 6)):
+            indent = "  " if n == 0 else "     "
+            print("┃" + pad(indent + part, WIDTH - 2) + "┃")
+    print("┗" + "━" * (WIDTH - 2) + "┛")
     while True:
         raw = input("  ▶ 번호 입력: ").strip()
         if raw.isdigit() and 1 <= int(raw) <= len(labels):
@@ -164,16 +171,26 @@ def reset():
 # ----------------------------------------------------------------------
 # 타이틀
 # ----------------------------------------------------------------------
+def center(text):
+    """화면 폭(WIDTH) 가운데에 오도록 앞에 공백을 붙인다."""
+    return " " * max((WIDTH - dwidth(text)) // 2, 0) + text
+
+
 def title_screen():
+    art = [
+        "░░▒▒▓▓██████████▓▓▒▒░░",
+        "░▒▓█▀▀▀    ◉      ◉    ▀▀▀█▓▒░",
+        "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀",
+    ]
     print()
-    print("          ░░▒▒▓▓██████████▓▓▒▒░░")
-    print("       ░▒▓█▀▀▀    ◉      ◉    ▀▀▀█▓▒░")
-    print("          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀")
+    for line in art:
+        print(center(line))
     print("▄" * WIDTH)
-    print("        사 랑 을   알 려 줘 !")
+    print(center("사 랑 을   알 려 줘 !"))
     print("▀" * WIDTH)
-    print("               ~두근두근~\n")
-    input("            [ Enter 를 눌러 시작 ] ")
+    print(center("외계인도 사랑이 알고 싶을 수 있잖아요"))
+    print()
+    input(center("[ Enter 를 눌러 시작 ]") + " ")
 
 
 def set_speed():
