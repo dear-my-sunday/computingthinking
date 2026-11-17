@@ -21,6 +21,15 @@ import sys
 import time
 import unicodedata
 
+try:                      # 맥/리눅스 터미널
+    import termios
+except ImportError:
+    termios = None
+try:                      # 윈도우 콘솔
+    import msvcrt
+except ImportError:
+    msvcrt = None
+
 # ----------------------------------------------------------------------
 # 설정값 / 전역 데이터
 # ----------------------------------------------------------------------
@@ -89,6 +98,34 @@ def type_out(line, newline=True):
         sys.stdout.write("\n")
 
 
+def set_echo(on):
+    """글자가 나오는 동안 키 입력이 화면에 찍히지 않게 한다(맥/리눅스 터미널 전용)."""
+    if termios is None or not sys.stdin.isatty():
+        return
+    try:
+        fd = sys.stdin.fileno()
+        attrs = termios.tcgetattr(fd)
+        if on:
+            attrs[3] |= termios.ECHO
+        else:
+            attrs[3] &= ~termios.ECHO
+        termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    except Exception:
+        pass
+
+
+def drain_input():
+    """글자가 나오는 동안 미리 눌린 키(Enter 연타 등)를 버린다."""
+    try:
+        if msvcrt is not None:
+            while msvcrt.kbhit():
+                msvcrt.getwch()
+        elif termios is not None and sys.stdin.isatty():
+            termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except Exception:
+        pass
+
+
 def pause():
     input(" " * (WIDTH - 3) + "▼ ")
 
@@ -96,12 +133,17 @@ def pause():
 def box(speaker, text):
     """대화창. speaker가 비어 있으면 나레이션. 오른쪽 테두리까지 닫는다."""
     head = "┏━ " + speaker + " " if speaker else "┏━"
-    print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
-    for line in wrap(text, WIDTH - 4):
-        sys.stdout.write("┃ ")
-        type_out(line, newline=False)
-        sys.stdout.write(" " * (WIDTH - 4 - dwidth(line)) + " ┃\n")
-    print("┗" + "━" * (WIDTH - 2) + "┛")
+    set_echo(False)               # 출력 중에는 키 입력이 화면에 섞이지 않게 한다
+    try:
+        print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
+        for line in wrap(text, WIDTH - 4):
+            sys.stdout.write("┃ ")
+            type_out(line, newline=False)
+            sys.stdout.write(" " * (WIDTH - 4 - dwidth(line)) + " ┃\n")
+        print("┗" + "━" * (WIDTH - 2) + "┛")
+        drain_input()             # 출력 중에 눌린 Enter는 버린다
+    finally:
+        set_echo(True)            # 중간에 끝나도 입력창이 정상으로 돌아오게 한다
     pause()
 
 
