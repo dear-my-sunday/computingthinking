@@ -503,10 +503,6 @@ def day5():
 # 엔딩
 def show_result(title):
     banner("ENDING  " + title)
-    print("  [ 나의 사랑 성향 ]")
-    for kind in LOVE_TYPES:
-        bar = "█" * scores[kind] + "░" * (10 - scores[kind])
-        print(f"  {pad(kind, 8)}{bar}  {scores[kind]}")
     print()
 
 
