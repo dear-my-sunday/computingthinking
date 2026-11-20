@@ -169,7 +169,7 @@ def pick(question, labels):
         if raw.isdigit() and 1 <= int(raw) <= len(labels):
             index = int(raw) - 1
             break
-        print(f"  ※ 1~{len(labels)} 사이의 숫자를 입력해줘!")
+        print(f"  ※ 1~{len(labels)} 사이의 숫자를 입력해 주세요.")
     print(f"  ▶ {labels[index]}\n")
     return index
 
