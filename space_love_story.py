@@ -31,6 +31,9 @@ LOVE_TYPES = ["아가페", "우정", "성애", "집착"]   # 리스트: 네 가�
 WIDTH = max(30, min(52, shutil.get_terminal_size((80, 24)).columns - 1))
 DELAY = 0.02                                    # 글자 하나가 나오는 시간(초)
 
+# IDLE는 한글 글꼴 폭이 달라서 오른쪽 테두리가 어긋나므로, IDLE에서는 오른쪽 테두리를 그리지 않는다
+CLOSED = "idlelib.run" not in sys.modules
+
 scores = {}          # 딕셔너리: 사랑의 종류 -> 점수
 history = []         # 리스트: 지금까지 고른 사랑의 종류 (고른 순서대로)
 
@@ -116,16 +119,18 @@ def pause():
 
 
 def box(speaker, text, wait=True):
-    """대화창. speaker가 비어 있으면 나레이션. 오른쪽 테두리까지 닫는다."""
+    """대화창. speaker가 비어 있으면 나레이션."""
     head = "┏━ " + speaker + " " if speaker else "┏━"
     set_echo(False)               # 출력 중에는 키 입력이 화면에 섞이지 않게 한다
     try:
-        print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
+        print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + ("┓" if CLOSED else "━"))
         for line in wrap(text, WIDTH - 4):
             sys.stdout.write("┃ ")
             type_out(line, newline=False)
-            sys.stdout.write(" " * (WIDTH - 4 - dwidth(line)) + " ┃\n")
-        print("┗" + "━" * (WIDTH - 2) + "┛")
+            if CLOSED:
+                sys.stdout.write(" " * (WIDTH - 4 - dwidth(line)) + " ┃")
+            sys.stdout.write("\n")
+        print("┗" + "━" * (WIDTH - 2) + ("┛" if CLOSED else "━"))
         drain_input()             # 출력 중에 눌린 Enter는 버린다
     finally:
         set_echo(True)            # 중간에 끝나도 입력창이 정상으로 돌아오게 한다
@@ -141,20 +146,24 @@ def banner(text):
 
 def hud(day):
     """상단 상태창: 날짜만 표시한다."""
-    print("┌" + "─" * (WIDTH - 2) + "┐")
-    print("│" + pad(f" DAY {day}/5", WIDTH - 2) + "│")
-    print("└" + "─" * (WIDTH - 2) + "┘")
+    right = "│" if CLOSED else ""
+    print("┌" + "─" * (WIDTH - 2) + ("┐" if CLOSED else "─"))
+    print("│" + pad(f" DAY {day}/5", WIDTH - 2) + right)
+    print("└" + "─" * (WIDTH - 2) + ("┘" if CLOSED else "─"))
 
 
 def pick(question, labels):
     """번호 메뉴. 올바른 번호가 나올 때까지 다시 묻고, 고른 위치(0부터)를 돌려준다."""
     head = "┏━ " + question + " "
-    print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + "┓")
+    print(head + "━" * max(WIDTH - dwidth(head) - 1, 1) + ("┓" if CLOSED else "━"))
     for i, label in enumerate(labels, start=1):
         for n, part in enumerate(wrap(f"{i}. {label}", WIDTH - 6)):
             indent = "  " if n == 0 else "     "
-            print("┃" + pad(indent + part, WIDTH - 2) + "┃")
-    print("┗" + "━" * (WIDTH - 2) + "┛")
+            if CLOSED:
+                print("┃" + pad(indent + part, WIDTH - 2) + "┃")
+            else:
+                print("┃" + indent + part)
+    print("┗" + "━" * (WIDTH - 2) + ("┛" if CLOSED else "━"))
     while True:
         raw = input("  ▶ 번호 입력: ").strip()
         if raw.isdigit() and 1 <= int(raw) <= len(labels):
