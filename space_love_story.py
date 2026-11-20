@@ -31,7 +31,7 @@ LOVE_TYPES = ["아가페", "우정", "성애", "집착"]   # 리스트: 네 가�
 WIDTH = max(30, min(52, shutil.get_terminal_size((80, 24)).columns - 1))
 DELAY = 0.02                                    # 글자 하나가 나오는 시간(초)
 
-# IDLE는 한글 글꼴 폭이 달라서 오른쪽 테두리가 어긋나므로, IDLE에서는 오른쪽 테두리를 그리지 않는다
+# IDLE에서는 오른쪽 테두리를 그리지 않는다
 CLOSED = "idlelib.run" not in sys.modules
 
 scores = {}          # 딕셔너리: 사랑의 종류 -> 점수
