@@ -13,7 +13,7 @@
 [점수 구조]
   선택지마다 네 가지 사랑(집착/우정/성애/아가페) 중 하나의 점수가 오른다.
   5일차가 끝나면 가장 높은 점수의 사랑이 ■■■의 결론이 된다.
-  동점이면 PRIORITY 순서(아가페 > 우정 > 성애 > 집착)로 정한다.
+  동점이면 동점인 사랑 중 가장 나중에 고른 사랑이 이긴다.
 """
 
 import shutil
@@ -46,6 +46,7 @@ DELAY = 0.02                                    # 글자 하나가 나오는 시
 
 scores = {}          # 딕셔너리: 사랑의 종류 -> 점수
 collected = set()    # 집합: 지금까지 본 엔딩 (다시 플레이해도 유지)
+history = []         # 리스트: 지금까지 고른 사랑의 종류 (고른 순서대로)
 
 
 # ----------------------------------------------------------------------
@@ -188,21 +189,30 @@ def choose(question, options):
     index = pick(question, [opt[0] for opt in options])
     label, kind, points, reaction = options[index]
     scores[kind] += points
+    history.append(kind)
     for speaker, text in reaction:
         box(speaker, text)
     return kind
 
 
 def leader():
-    """지금까지 점수가 가장 높은 사랑. 동점이면 PRIORITY 순서."""
+    """
+    지금까지 점수가 가장 높은 사랑.
+    동점이면 동점인 사랑 중 가장 나중에 고른 사랑이 이긴다.
+    """
     top = max(scores.values())
-    for kind in PRIORITY:
-        if scores[kind] == top:
+    tied = [kind for kind in PRIORITY if scores[kind] == top]
+    if len(tied) == 1:
+        return tied[0]
+    for kind in reversed(history):        # 최근 선택부터 거슬러 올라간다
+        if kind in tied:
             return kind
+    return tied[0]                        # (선택 기록이 없을 때만) 우선순위 순서
 
 
 def reset():
     scores.clear()
+    history.clear()
     for kind in PRIORITY:
         scores[kind] = 0
 
