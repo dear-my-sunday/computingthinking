@@ -26,7 +26,7 @@ CAPTAIN = "함장"        # 함장 호칭
 CREW1 = "탐사원1"       # 사전 정의로 설명하는 탐사원
 CREW2 = "탐사원2"       # 영화 줄거리로 설명하는 탐사원
 CREW3 = "탐사원3"       # 아픈 탐사원
-PRIORITY = ["아가페", "우정", "성애", "집착"]   # 리스트: 네 가지 사랑의 이름
+LOVE_TYPES = ["아가페", "우정", "성애", "집착"]   # 리스트: 네 가지 사랑의 이름
 # 화면 폭: 터미널 창이 좁으면 그에 맞춰 줄이고, 최대 52칸까지 쓴다
 WIDTH = max(30, min(52, shutil.get_terminal_size((80, 24)).columns - 1))
 DELAY = 0.02                                    # 글자 하나가 나오는 시간(초)
@@ -186,7 +186,7 @@ def leader():
     동점이면 동점인 사랑 중 가장 나중에 고른 사랑이 이긴다.
     """
     top = max(scores.values())
-    tied = [kind for kind in PRIORITY if scores[kind] == top]
+    tied = [kind for kind in LOVE_TYPES if scores[kind] == top]
     if len(tied) == 1:
         return tied[0]
     for kind in reversed(history):        # 최근 선택부터 거슬러 올라간다
@@ -198,7 +198,7 @@ def leader():
 def reset():
     scores.clear()
     history.clear()
-    for kind in PRIORITY:
+    for kind in LOVE_TYPES:
         scores[kind] = 0
 
 
@@ -496,7 +496,7 @@ def show_result(title, key):
     collected.add(key)
     banner("ENDING  " + title)
     print("  [ 나의 사랑 성향 ]")
-    for kind in PRIORITY:
+    for kind in LOVE_TYPES:
         bar = "█" * scores[kind] + "░" * (10 - scores[kind])
         print(f"  {pad(kind, 8)}{bar}  {scores[kind]}")
     print(f"\n  엔딩 수집: {len(collected)}/5  {sorted(collected)}\n")
