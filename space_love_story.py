@@ -174,6 +174,7 @@ def pick(question, labels):
     return index
 
 
+# 점수와 선택
 def choose(question, options):
     """
     선택지를 보여 주고 점수를 올린다.
