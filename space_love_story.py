@@ -33,6 +33,8 @@ DELAY = 0.02                                    # 글자 하나가 나오는 시
 
 # IDLE에서는 오른쪽 테두리를 그리지 않는다
 CLOSED = "idlelib.run" not in sys.modules
+if not CLOSED:
+    DELAY = 0         # IDLE에서는 글자가 나오는 중에 누른 키가 글 사이에 끼어들 수 있어서, 글자를 한꺼번에 출력한다
 
 scores = {}          # 딕셔너리: 사랑의 종류 -> 점수
 history = []         # 리스트: 지금까지 고른 사랑의 종류 (고른 순서대로)
