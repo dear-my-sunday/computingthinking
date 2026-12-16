@@ -7,135 +7,199 @@
 <meta name="description" content="우주에서 외계인에게 붙잡힌 탐사대가 5일간 사랑을 알려주는 분기형 스토리텔링 게임">
 <meta property="og:title" content="사랑을 알려줘!">
 <meta property="og:description" content="외계인도 사랑이 알고 싶을 수 있잖아요">
-<meta name="theme-color" content="#0a0a1f">
+<meta name="theme-color" content="#14121c">
 <style>
-:root{
-  --bg:#0a0a1f; --panel:rgba(14,14,40,.88); --line:#8a7dff; --text:#ece9ff; --dim:#9b97c8;
-  --alien:#7ff0e0; --accent:#ff8fd0;
-}
+@font-face{font-family:"Mona10x12";src:url("fonts/Mona10x12-sub.woff2") format("woff2");font-display:swap}
+:root{--dark:#14121c;--light:#eae8d0;--dim:#8d8a9a;--accent:#e0a050;--alien:#7fe0d0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
-  background:radial-gradient(ellipse at 50% 20%,#1b1650 0%,#0a0a1f 60%,#05050f 100%);
-  color:var(--text);
-  font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
-  line-height:1.7; overflow:hidden; -webkit-tap-highlight-color:transparent; user-select:none;
+  background:var(--dark);color:var(--light);
+  font-family:"Mona10x12","DungGeunMo",monospace;font-synthesis:none;
+  font-size:18px;line-height:1.75;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:none;font-smooth:never;image-rendering:pixelated;
 }
-#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-#app{position:relative;z-index:1;height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;
-  padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-.screen{display:none;flex:1;min-height:0;flex-direction:column}
+/* 아주 옅은 주사선 */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+#app{height:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));gap:12px}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}
 .screen.on{display:flex}
 
+/* 공통 상자: 두꺼운 이중 테두리 */
+.box{border:5px double var(--light);background:var(--dark);padding:10px 14px}
+canvas.view{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--dark)}
+.viewbox{border:5px double var(--light);padding:0;position:relative;overflow:hidden}
+.viewbox.flash::after{content:"";position:absolute;inset:0;background:var(--light);animation:flash 1.6s steps(6) forwards}
+@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+
 /* 타이틀 */
-#title{align-items:center;justify-content:center;text-align:center;gap:18px}
-.planet{width:140px;height:140px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0%,#cfc8ff 25%,#7a6cff 60%,#2a2070 100%);
-  box-shadow:0 0 60px #7a6cff88,0 0 120px #7a6cff33;position:relative;animation:float 4s ease-in-out infinite}
-.planet::before,.planet::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;
-  background:#0a0a1f;box-shadow:0 0 8px var(--alien);transform:translateY(-70%)}
-.planet::before{left:30%}.planet::after{right:30%}
-@keyframes float{50%{transform:translateY(-10px)}}
-h1{font-size:clamp(28px,7vw,44px);letter-spacing:.25em;text-shadow:0 0 18px #8a7dff}
-.sub{color:var(--dim);font-size:15px}
-.btn{
-  font:inherit;color:var(--text);background:rgba(138,125,255,.16);border:1.5px solid var(--line);
-  border-radius:12px;padding:12px 22px;cursor:pointer;transition:.15s;text-align:left;
-}
-.btn:hover,.btn:focus-visible{background:rgba(138,125,255,.35);outline:none;transform:translateY(-1px)}
-.btn.big{font-size:18px;padding:14px 34px;text-align:center;margin-top:8px}
+#title{justify-content:center}
+#title .viewbox{flex:0 1 auto}
+.logo{text-align:center;font-size:clamp(36px,10vw,60px);line-height:1.3;letter-spacing:.14em;
+  text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
+.logo small{display:block;font-size:18px;letter-spacing:.04em;color:var(--dim);text-shadow:none}
+
+/* 메뉴 */
+.menu{display:flex;flex-direction:column}
+.menu .q{color:var(--accent);margin-bottom:4px}
+.opt{font:inherit;color:var(--light);background:none;border:0;text-align:left;cursor:pointer;
+  padding:3px 4px 3px 26px;position:relative;display:block;width:100%}
+.opt::before{content:"▸";position:absolute;left:6px;opacity:0}
+.opt:hover,.opt.sel{background:var(--light);color:var(--dark)}
+.opt:hover::before,.opt.sel::before{opacity:1}
+.opt .n{color:inherit;opacity:.65;margin-right:8px}
+.opt:focus{outline:none}
 
 /* 게임 */
-#hud{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);
-  letter-spacing:.12em;padding:2px 4px 10px}
-#day{color:var(--text);border:1px solid var(--line);border-radius:999px;padding:2px 12px;background:rgba(138,125,255,.15)}
-#stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-#bannerCard{display:none;margin:auto;text-align:center;font-size:clamp(20px,5vw,30px);letter-spacing:.18em;
-  padding:28px 20px;border-top:3px solid var(--line);border-bottom:3px solid var(--line);width:100%;
-  background:linear-gradient(90deg,transparent,rgba(138,125,255,.18),transparent);animation:fade .5s}
-@keyframes fade{from{opacity:0;transform:scale(.97)}}
-#dialog{
-  background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px 30px;
-  min-height:148px;position:relative;cursor:pointer;box-shadow:0 0 24px #8a7dff33;
-}
-#dialog.alien{border-color:var(--alien);box-shadow:0 0 24px #7ff0e044}
-#speaker{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.08em;margin-bottom:4px;
-  padding:0 10px;border-radius:6px;background:var(--line);color:#0a0a1f}
-#dialog.alien #speaker{background:var(--alien)}
+#hud{align-self:flex-start;padding:2px 12px;letter-spacing:.14em;border-width:4px}
+#game .viewbox{flex:0 1 auto;min-height:0}
+#game canvas.view{max-height:44vh;object-fit:contain}
+#bannerCard{display:none;text-align:center;font-size:24px;letter-spacing:.14em;
+  padding:26px 12px;margin:auto 0}
+#dialog{cursor:pointer;position:relative;min-height:152px;padding-bottom:28px}
+#speaker{color:var(--accent);font-weight:700}
 #speaker:empty{display:none}
-#text{font-size:clamp(16px,4.2vw,19px);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-height:3.4em}
-#dialog.narr #text{color:#d6d2f5}
-#next{position:absolute;right:16px;bottom:8px;color:var(--accent);animation:blink 1s steps(2) infinite;opacity:0}
-#dialog.ready #next{opacity:1}
+#dialog.alien #speaker{color:var(--alien)}
+#text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#dialog.narr #text{color:#d9d7c0}
+#next{position:absolute;right:14px;bottom:6px;color:var(--accent);opacity:0}
+#dialog.ready #next{opacity:1;animation:blink .9s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-#choices{display:none;flex-direction:column;gap:10px}
-#choices .q{color:var(--accent);font-weight:700;padding:0 4px}
-#choices .btn{display:block;width:100%;font-size:16px}
-#choices .btn b{color:var(--accent);margin-right:8px}
+#choices{display:none;min-height:152px;flex-direction:column}
 
 /* 엔딩 */
-#ending{align-items:center;justify-content:center;text-align:center;gap:16px}
-#ending .label{color:var(--dim);letter-spacing:.3em;font-size:13px}
-#ending h2{font-size:clamp(24px,6vw,36px);text-shadow:0 0 16px #ff8fd0aa;letter-spacing:.06em}
-#ending .closing{max-width:520px;font-size:15px;color:#d6d2f5;border:2px solid var(--line);border-radius:14px;
-  padding:16px 18px;background:var(--panel);text-align:left;word-break:keep-all}
-#ending .end{letter-spacing:.5em;color:var(--dim)}
-#ending .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#ending{justify-content:center;text-align:center}
+#ending .tag{color:var(--dim);letter-spacing:.4em}
+#ending h2{font-size:30px;color:var(--accent);text-shadow:3px 3px 0 #000;letter-spacing:.04em}
+#ending .closing{text-align:left;word-break:keep-all}
+#ending .end{letter-spacing:.6em;color:var(--dim)}
+@media (min-width:600px){body{font-size:24px}#hud{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
 <main id="app">
   <section id="title" class="screen on">
-    <div class="planet" aria-hidden="true"></div>
-    <h1>사 랑 을 &nbsp;알 려 줘 !</h1>
-    <p class="sub">외계인도 사랑이 알고 싶을 수 있잖아요</p>
-    <button class="btn big" id="start">시작하기</button>
-    <p class="sub" style="font-size:13px">클릭 · 터치 · Enter / Space 로 넘기기, 숫자키로 선택</p>
+    <div class="viewbox"><canvas class="view" id="cvTitle" width="128" height="96"></canvas></div>
+    <div class="logo">사랑을 알려줘!<small>외계인도 사랑이 알고 싶을 수 있잖아요</small></div>
+    <div class="box menu"><button class="opt sel" id="start">시작하기</button></div>
+    <p style="text-align:center;color:var(--dim);font-size:14px">클릭 · 터치 · Enter / Space 로 넘기기 &nbsp; ↑↓ 숫자키로 선택</p>
   </section>
 
   <section id="game" class="screen">
-    <div id="hud"><span>사랑을 알려줘!</span><span id="day">PROLOGUE</span></div>
-    <div id="stage">
-      <div id="bannerCard"></div>
-      <div id="choices"></div>
-      <div id="dialog" role="button" tabindex="0" aria-live="polite">
-        <span id="speaker"></span>
-        <div id="text"></div>
-        <span id="next" aria-hidden="true">▼</span>
-      </div>
+    <div id="hud" class="box">PROLOGUE</div>
+    <div class="viewbox" id="viewbox"><canvas class="view" id="cvGame" width="128" height="96"></canvas></div>
+    <div id="bannerCard" class="box"></div>
+    <div id="choices" class="box menu"></div>
+    <div id="dialog" class="box" role="button" tabindex="0" aria-live="polite">
+      <span id="speaker"></span><div id="text"></div><span id="next" aria-hidden="true">▼</span>
     </div>
   </section>
 
   <section id="ending" class="screen">
-    <div class="label">ENDING</div>
+    <div class="viewbox"><canvas class="view" id="cvEnd" width="128" height="96"></canvas></div>
+    <div class="tag">ENDING</div>
     <h2 id="endTitle"></h2>
-    <div class="closing" id="closing"></div>
+    <div class="box closing" id="closing"></div>
     <div class="end">E N D</div>
-    <div class="row"><button class="btn big" id="again">다시 플레이</button></div>
+    <div class="box menu"><button class="opt sel" id="again">다시 플레이</button></div>
   </section>
 </main>
 
 <script>
 const STORY = {"prologue": [{"t": "banner", "text": "PROLOGUE"}, {"t": "box", "who": "", "text": "오랜 기간 관측 불가 행성이었던 A20-30999는 200년만에 모습을 드러냈다."}, {"t": "box", "who": "", "text": "탐사선 '다솜'의 목표는 이를 직접 탐사하여 어떤 환경의 행성인지 확인하고 연구하는 것이다."}, {"t": "box", "who": "", "text": "탐사 3일차에 접어들던 중··· 쿵!"}, {"t": "box", "who": "", "text": "탐사선이 무언가에 크게 부딪히는 소리가 나며 모든 시스템이 다운 됐다."}, {"t": "box", "who": "", "text": "충돌 후 넘어지며 머리를 부딪혔던 나는 점차 시야가 흐려짐을 느꼈다. 감은 시야 속에는 깜깜한 암흑만이 넘실댔다."}, {"t": "box", "who": "", "text": "···."}, {"t": "box", "who": "", "text": "웅성웅성···."}, {"t": "box", "who": "", "text": "웅성웅성···."}, {"t": "box", "who": "", "text": "탐사선은 비상용 전력을 가동시킨 것 같았다. 곳곳에 흐릿한 전등이 켜져있었으며 사람들의 혼란스러운 대화 소리가 울렸다."}, {"t": "box", "who": "", "text": "나는 지끈대는 머리를 짚으며 몸을 일으켰다. 정신을 다잡은 내 앞에 보이는건···."}, {"t": "box", "who": "", "text": "거대한 인어를 닮은 외계인 이었다. 하얀 피부와 머리카락, 탐사선의 크기와 맞먹는 신장, 두툼한 꼬리가 탐사선의 몸체를 감싸고 있었다."}, {"t": "box", "who": "", "text": "탐사선은 이 때문에 전진도 후진도 못하고 애달프게 탈탈대고 있었다."}, {"t": "box", "who": "■■■", "text": "내 말 제대로 들었어?"}, {"t": "box", "who": "", "text": "그것은 탐사선을 툭툭 치며 말했다."}, {"t": "box", "who": "■■■", "text": "나는 사랑이 알고 싶어."}, {"t": "box", "who": "■■■", "text": "사랑이 뭔지 알려주면 보내줄게. 하지만 그 전엔 안 돼."}, {"t": "box", "who": "", "text": "그것의 말에 탐사선 내부는 시끌벅적해 졌다. 항의를 하는 사람, 절망하는 사람, 무서워하는 사람."}, {"t": "box", "who": "", "text": "나는 그저 그것을 가만히 쳐다봤다."}], "day4comment": {"집착": [{"who": "■■■", "text": "잃고 싶지 않다는 말, 그거 신기한 것 같네. 잃지 않아서 좋지?"}], "우정": [{"who": "■■■", "text": "인간은 언젠가 모두 다 죽어."}, {"who": "■■■", "text": "그런데도 누군가가 죽는게 두렵다는 말, 그거 신기한 것 같네."}, {"who": "■■■", "text": "이제 안심이 돼?"}], "성애": [{"who": "■■■", "text": "정신 차렸으면 이제 네 여자친구 얘길 해줘."}, {"who": "■■■", "text": "그걸 들으면 사랑이 뭔지 감이 잡힐 것 같으니까!"}, {"who": "", "text": "탐사원3은 헤롱대는 정신으로 쑥쓰럽게 웃으며 한참 여자친구 이야기를 했다."}, {"who": "", "text": "함께 마련한 집, 기르는 고양이, 고정적인 아침 인사와 저녁 인사. 그것은 탐사원3의 이야기를 주의 깊게 들었다."}], "아가페": [{"who": "■■■", "text": "인간은 언젠가 모두 다 죽어."}, {"who": "■■■", "text": "그런데도 누군가가 죽지 않았으면 좋겠다는 말, 그거 신기한 것 같네."}, {"who": "■■■", "text": "네가 그렇게 열심히 살리고 싶어했으니까 도와준거야."}]}, "days": [[{"t": "banner", "text": "DAY 1  첫 대화"}, {"t": "box", "who": "■■■", "text": "나는 여기서 많은 인간들을 봤어."}, {"t": "box", "who": "■■■", "text": "무사히 집으로 돌아가게될 때도, 여기서 죽음을 맞게될 때도 다들 '사랑해' 라는 말을 자주 하더라구."}, {"t": "box", "who": "■■■", "text": "그래서 나는 궁금해진거야."}, {"t": "box", "who": "■■■", "text": "사랑이 뭔지!"}, {"t": "box", "who": "", "text": "그것은 이렇게 말한 후 꼬리를 꽈악 조이며 주먹을 붕붕 흔들었다. 마치 사춘기 소녀 같았다."}, {"t": "box", "who": "", "text": "그 안에 있던 우리는 공포스럽게 주변 사물을 붙잡아야 했지만···."}, {"t": "box", "who": "", "text": "나는 문득 이 외계인이 사랑이라는 감정을 알아서 무엇을 하고 싶은지 궁금해졌다."}, {"t": "box", "who": "나", "text": "근데, 사랑이라는걸 알아서 뭘 하려고?"}, {"t": "box", "who": "■■■", "text": "응?"}, {"t": "box", "who": "", "text": "나의 말에 그것은 흥미롭게 눈을 반짝였다. 그것의 거대한 손이 나를 향해 다가왔다."}, {"t": "choose", "q": "나의 반응은?", "opts": [{"label": "도망친다", "kind": "집착", "pts": 1, "react": [{"who": "", "text": "공포스러운 상황에 나는 손가락을 피해 도망쳤다. 우당탕 소리가 났고 미끄러지는 발을 굴렀다. 내 입에서 거친 숨소리가 헉헉 하고 나왔다."}, {"who": "■■■", "text": "···."}, {"who": "■■■", "text": "뭐야···. 기분 나쁘게."}, {"who": "■■■", "text": "나는 그냥 말이 잘 안 들려서 가까이서 듣고 싶었을 뿐이야."}, {"who": "", "text": "그것은 불쾌한듯 인상을 찌푸리며 다시 멀어졌다."}]}, {"label": "대화한다", "kind": "우정", "pts": 1, "react": [{"who": "나", "text": "그러니까, 사랑이라는 감정을 알아서 좋을건 없을 것 같은데. 왜 알고 싶은거야?"}, {"who": "■■■", "text": "아잇, 잘 안들린다니까···."}, {"who": "", "text": "그것은 나를 낚아챘다."}, {"who": "", "text": "조심스러운 손길이었다. 나는 그것의 얼굴 가까이에서 멈췄다."}, {"who": "", "text": "밑에서는 패닉에 빠진 비명소리가 퍼졌다."}, {"who": "", "text": "그것의 나긋나긋한 목소리가 다시금 울렸다."}, {"who": "■■■", "text": "다시 말해줘. 너무 멀어서 잘 안들렸어."}, {"who": "나", "text": "나는 네가 사랑이라는 감정을 왜 궁금해하는지 알고 싶어."}, {"who": "", "text": "그것은 기뻐하며 조잘조잘 떠들기 시작했다."}, {"who": "", "text": "요는 인간의 감정은 대부분 파악 했다고 생각했는데 '사랑해' 라는 말을 할 때의 표정은 각기 너무 달라서 파악이 어려웠다는 이야기였다."}, {"who": "", "text": "왜 인간의 감정을 파악하게 됐는지 묻자 그건 취미 생활이라며 웃었다."}, {"who": "", "text": "보름달처럼 밝게 빛나는 웃음 이었다."}]}, {"label": "손을 잡는다", "kind": "성애", "pts": 1, "react": [{"who": "", "text": "얼떨결에 다가오는 거대한 손, 아니 손가락을 잡았다."}, {"who": "", "text": "그것의 손가락 하나 조차 너무 거대해 기둥 같이 느껴졌다."}, {"who": "", "text": "크기에 걸맞지 않게 말랑한 손가락이었다."}, {"who": "", "text": "눈이 마주치자 그것은 웃음을 터뜨렸다."}, {"who": "■■■", "text": "뭐야? 왜 잡아?"}, {"who": "■■■", "text": "하하! 부끄러워!"}]}, {"label": "방어한다", "kind": "아가페", "pts": 1, "react": [{"who": "", "text": "당황스러운 마음에 나는 그 자리에서 뻣뻣하게 굳었다."}, {"who": "", "text": "그런 내 앞을 가로막는 인영, 탐사원3이었다."}, {"who": "", "text": "탐사원3은 벌벌 떨면서도 내 앞에서 비키지 않고 말했다."}, {"who": "탐사원3", "text": "얘는 그저 네가 왜 우리에게 이런 요구를 하는지 궁금했을 뿐이야!"}, {"who": "탐사원3", "text": "··· 기분 상했던거면 내가 대신 사과할게."}, {"who": "■■■", "text": "··· 뭐야?"}, {"who": "■■■", "text": "오해했나본데. 나는 그냥 멀어서 잘 안들리니까 가까이서 얘기해달라고 데려가려고 했을 뿐이야."}, {"who": "", "text": "그것은 황당하다는 듯이 탐사원3을 바라봤다. 이내 어깨를 으쓱하고는 알겠다며 앞으로는 좀 더 크게 말해달라고 대답했다."}]}]}], [{"t": "banner", "text": "DAY 2  사랑 알려주기"}, {"t": "box", "who": "", "text": "탐사대는 하루가 지나자 그것에게 사랑을 알려줘야지만 탈출할 수 있음을 받아들였다. 어떻게 하면 그것이 사랑이라는 것을 더 효과적으로 받아들일 수 있음을 논의하느라 시끌벅적한 분위기가 이어졌다."}, {"t": "box", "who": "탐사원1", "text": "그러니까, 사랑은 어떤 사람이나 존재를 몹시 아끼고 귀중히 여기는 마음이고 다른 사람을 진심으로 애틋하게 그리워하는 그런 감정이야. 온 마음을 다하는 복잡한 감정이라고 할 수 있지."}, {"t": "box", "who": "■■■", "text": "어떤 사람이나 존재를 몹시 아끼는게 뭔데? 나 혼자 아끼면 되는거야?"}, {"t": "box", "who": "탐사원2", "text": "지구에는 타■■■ 이라는 영화가 있어. 이 영화의 남주는 여주를 대신해서 죽음을 선택할 정도로 여주를 사랑하지. 나보다도 상대를 더 중요하고 소중하게 여기는 마음이 곧 사랑이야."}, {"t": "box", "who": "■■■", "text": "흠···. 사랑이라는게 그렇게 무거운 감정이야? 그동안 봐왔던 인간들은 되게 가볍게 말하기도 하던데?"}, {"t": "box", "who": "", "text": "그것은 이해가 안된다는 양 연신 고개를 가로젓다가 나를 쳐다봤다."}, {"t": "choose", "q": "나는 사랑을 어떻게 설명할까?", "opts": [{"label": "어릴적 키우던 반려동물 이야기를 한다", "kind": "집착", "pts": 2, "react": [{"who": "나", "text": "나는 7살에 반려견 럭키를 키웠어. 내가 18살이 될 때 쯤 럭키는 노견이 되어 강아지 별로 떠나게 됐지."}, {"who": "나", "text": "이 때 럭키를 다시 볼 수 없다는 생각에 너무 슬퍼서 엉엉 울었어. 럭키가 며칠이라도 더 살 수 있으면 소원이 없겠다는 생각을 자주 했던 것 같아."}, {"who": "나", "text": "럭키를 화장해준 후에도 매일 매일 보고싶어하고 그리워했어."}, {"who": "나", "text": "이런 마음이 사랑 아닐까?"}, {"who": "■■■", "text": "죽어가는 모습을 보면서 다시는 못 보게 된다는 사실을 두려워했다는거지? 그 두려운 마음이 사랑이라는거고? 알겠어."}]}, {"label": "소꿉친구 이야기를 한다", "kind": "우정", "pts": 2, "react": [{"who": "나", "text": "유치원도 같이 나온 소꿉 친구가 있어. 나는 그 친구와 떨어져 지내는걸 상상조차 할 수 없어. 막연하게 우리가 노인이 되어도 옆집에서 살면서 재미있게 놀거라는 상상을 하곤 해."}, {"who": "나", "text": "그 친구에게 좋은 일이 생기면 나도 내 일인 것처럼 기쁘고, 슬픈 일이 생기면 진심으로 슬퍼."}, {"who": "나", "text": "내가 이 곳으로 탐사를 결정하기 전에도 꼭 3년 안에 다시 돌아오기로 약속 했거든."}, {"who": "나", "text": "이런 마음이 사랑 아닐까?"}, {"who": "■■■", "text": "기약이 없을 수 있는데도 신뢰하는 그런 관계가 사랑이라는 거지? 알겠어."}]}, {"label": "전 연인의 이야기를 한다", "kind": "성애", "pts": 2, "react": [{"who": "나", "text": "옛날에 나를 아주 사랑해주던 애인이 있었어. 지금은 헤어졌지만."}, {"who": "나", "text": "손을 잡고 걷거나 입을 맞추는 사소한 행위 하나 하나에도 가슴이 뛰었고 행복을 실감했어. 웃음이 나오더라구."}, {"who": "나", "text": "이런 마음이 사랑 아닐까?"}, {"who": "■■■", "text": "확실히 그런걸 해본적은 없어서 이해하기 어려운 감정이네! 알겠어."}]}, {"label": "어머니 이야기를 한다", "kind": "아가페", "pts": 2, "react": [{"who": "나", "text": "내가 어릴 적에 고열이 펄펄 끓었던 적이 있어. 우리 엄마는 일을 굉장히 중요하게 여기는 사람이었거든. 한 번도 회사를 나가지 않는걸 본 적이 없었어."}, {"who": "나", "text": "근데 내가 유치원에서 열이 나서 하원해야겠다는 연락을 받고 30분도 안돼서 엄마가 막 정신없이 뛰어오더라."}, {"who": "나", "text": "엄마 손을 잡고 집에 가서 포근한 이불을 덮고 엄마가 먹여주는 죽을 먹으면서 누워있는데 가슴이 몽글몽글하고 사랑 받고 있다는걸 실감했어."}, {"who": "나", "text": "이런 마음이 사랑 아닐까?"}, {"who": "■■■", "text": "걱정하는 마음이 사랑이라는 거지? 알겠어."}]}]}], [{"t": "banner", "text": "DAY 3  우주 데이트"}, {"t": "box", "who": "나", "text": "데이트를 해보면 사랑이 뭔지 알게될지도 몰라."}, {"t": "box", "who": "함장", "text": "하지만 그럼 저 외계인과 독대해야 되지 않나. 그건 너무 위험해."}, {"t": "box", "who": "나", "text": "하지만 아무것도 하지 않으면 여기서 탈출할 수 없는건 똑같아."}, {"t": "box", "who": "", "text": "나는 그것에게 데이트를 나가보자고 제안했다."}, {"t": "box", "who": "", "text": "그것은 말로만 들어보고 한 번도 해본 적 없는 것이라며 환하게 웃었다."}, {"t": "box", "who": "", "text": "장비를 착용하고 탐사선 밖으로 나가자 그것이 손을 내밀었다."}, {"t": "box", "who": "", "text": "나는 그 손 위에 올라탔다."}, {"t": "box", "who": "", "text": "그것은 빠른 속도로 헤엄쳐 인근 성운으로 이동했다. 형형색색으로 빛나는 별들이 눈 앞에 펼쳐졌다."}, {"t": "box", "who": "", "text": "그것은 신이 나 이것저것 이야기를 시작했다. 성운 사이를 여유롭게 이동하며 경치를 구경했다."}, {"t": "choose", "q": "성운 데이트를 나는···", "opts": [{"label": "귀가를 요청한다", "kind": "집착", "pts": 2, "react": [{"who": "", "text": "10분 가량이 지났을 뿐이었지만 급격한 두려움이 찾아왔다."}, {"who": "", "text": "혹시 탐사원들이 이것이 없어진 틈이 기회라고 생각하고 날 버리고 돌아가진 않았을까? 그럼 이것과 함께 영원히 여기서 살거나 이 우주에 평생 혼자 남는 것일까?"}, {"who": "", "text": "두려운 마음에 호흡이 가빠졌다."}, {"who": "나", "text": "돌아가고 싶어."}, {"who": "■■■", "text": "··· 뭐? 얼마 되지도 않았잖아. 이게 데이트라는거야?"}, {"who": "■■■", "text": "···."}, {"who": "■■■", "text": "응 뭐. 알겠어. 돌아가자."}, {"who": "", "text": "차가운 분위기 속에서 그것과 나는 탐사선으로 복귀했다. 탐사원들은 떠나지 않고 내가 돌아오기를 기다리고 있었다."}]}, {"label": "A20-30999에 대한 이야기를 한다", "kind": "우정", "pts": 2, "react": [{"who": "나", "text": "A20-30999 라는 행성에 가봤어?"}, {"who": "나", "text": "나는 그 행성을 탐사하러 왔어. 굉장히 흥미로운 행성이라고 생각해."}, {"who": "나", "text": "200년만에 다시 등장한 행성이라구."}, {"who": "■■■", "text": "A20-30999? 흠···. 그건 모르지만 너희가 좋아하는 행성의 비밀에 대해서는 알아."}, {"who": "■■■", "text": "그러니까···."}, {"who": "", "text": "그것의 이야기는 아주 재미있었다. 지구에서 관측하기 어려운 이야기들을 잔뜩 들었다."}, {"who": "", "text": "돌아가게되면 학술 자료로 사용할 수 있을법한 이야기였다."}, {"who": "", "text": "왠지 즐거워져 나도 함께 웃으며 좋은 시간을 보냈다."}]}, {"label": "머리카락에 붙은 이물질을 제거해 준다", "kind": "성애", "pts": 2, "react": [{"who": "나", "text": "이쪽 머리카락에, 뭐 묻어있어."}, {"who": "■■■", "text": "뭐? 어디? 어디?"}, {"who": "", "text": "그것은 허둥지둥 제 머리카락을 만져댔다. 영 떨어질 기미가 보이지 않아 여기 저기를 손가락으로 가리키다 결국 직접 떼어줬다."}, {"who": "■■■", "text": "고마워."}, {"who": "", "text": "나쁘지 않은 분위기로 데이트를 마칠 수 있었다. 한결 부드러워진 분위기로 탐사선으로 복귀했다."}]}, {"label": "가족 이야기를 한다", "kind": "아가페", "pts": 2, "react": [{"who": "나", "text": "우리 가족은 매일 저녁에 노을을 보면서 저녁밥을 함께 먹는걸 좋아했어."}, {"who": "나", "text": "그때가 생각날 정도로 아름다운 풍경인 것 같아!"}, {"who": "■■■", "text": "저녁에 함께 모여서 같은 풍경을 보는게 의미 있는 행동인거야?"}, {"who": "나", "text": "글쎄. 그건 잘 모르겠지만 우리 가족들은 모두 그 시간을 하루 중 가장 좋아하는 시간으로 여겼어."}, {"who": "", "text": "그것은 잘 모르겠다는 듯 알쏭달쏭한 표정을 지었다. 나의 가족들에 대한 이야기를 나누며 시간을 보냈다."}]}]}], [{"t": "banner", "text": "DAY 4  질병"}, {"t": "box", "who": "", "text": "탐사선 내에서 감기가 돌기 시작했다."}, {"t": "box", "who": "", "text": "대부분의 탐사원은 미열과 잔기침에서 그쳐 다행히 구비해둔 비상약으로 증상이 호전 되었다."}, {"t": "box", "who": "", "text": "다만 모두가 그런 것은 아니었다. 탐사원3은 고열과 어지럼증, 심한 인후통을 호소했다. 비상약은 듣지 않았다."}, {"t": "box", "who": "", "text": "그것은 탐사원3을 지켜보더니 B2-14 구역에서 흔히 발병하는 풍토병이라며 해당 구역을 지나갈 때 통상적으로 나타나는 증상이라고 설명했다."}, {"t": "box", "who": "■■■", "text": "대부분 이 구역을 통과하는 6시간 내에 증상이 호전되지만 면역력이 약한 사람은 그냥 죽기도 하더라구."}, {"t": "choose", "q": "어떻게 할까?", "opts": [{"label": "그것에게 도움을 청한다", "kind": "집착", "pts": 2, "react": [{"who": "나", "text": "··· 너는 호전법을 알고 있지? 제발 도와줘. 탐사원3을 잃고 싶지 않아."}, {"who": "■■■", "text": "음~···. 뭐. 그래! 어려운건 아니니까."}, {"who": "", "text": "그것은 이내 눈물을 뚝뚝 떨어뜨렸다. 유리잔에 제 눈물을 담아 내밀고는 먹이면 나아질 것이란 설명을 덧붙였다. 나는 반신반의하며 탐사원3에게 눈물을 먹였다."}]}, {"label": "울음을 터뜨린다", "kind": "우정", "pts": 2, "react": [{"who": "", "text": "숨을 몰아내쉬는 탐사원3을 보자 가슴이 먹먹해졌다. 이렇게 허무하게 간다는게 믿기지 않았다."}, {"who": "■■■", "text": "왜 울어?"}, {"who": "나", "text": "··· 다시는 못 보게 될 수도 있잖아. 나는 탐사원3이 죽는게 두려워."}, {"who": "", "text": "그것은 우리를 의문스레 뻔히 내려다보았다. 탐탁치 않은 표정을 짓더니 곧 그것은 유리잔에 제 눈물을 담았다."}, {"who": "■■■", "text": "이거 먹어. 다시 못 보는게 왜 그렇게 슬픈 일인지는 모르겠지만, 이런 분위기는 정말 불편하네!"}]}, {"label": "탐사원3에게 유언을 요청한다", "kind": "성애", "pts": 2, "react": [{"who": "나", "text": "탐사원3, 혹시 모르니까···. 남겨야 할 말을 해주는게 좋을 것 같아."}, {"who": "탐사원3", "text": "··· 응, 그렇네. 말 할 기운이 언제까지 있을지 모르니까."}, {"who": "탐사원3", "text": "내 여자친구에게 전해줘. 결혼을 앞두고 이런 프로젝트에 참가해서 미안해."}, {"who": "탐사원3", "text": "이런 일이 생길줄 몰랐어. 안전한 프로젝트라고 생각했어."}, {"who": "탐사원3", "text": "네가 만류할 때 들었어야 했는데 말이야."}, {"who": "탐사원3", "text": "너무 슬퍼하지 않았으면 좋겠네. 내 재산은 모두 네게 맡길게."}, {"who": "탐사원3", "text": "한 일 년만 슬퍼하다가 다른 사람이랑 결혼했으면 해. 가정 꾸리고 싶어했잖아."}, {"who": "탐사원3", "text": "그래도 내가 항상 널 사랑했다는건 알아줬음 해."}, {"who": "■■■", "text": "아 정말~ 나 이런 분위기 정말 안 좋아해! 불편해 죽겠다구."}, {"who": "", "text": "그것은 탐탁치 않은 표정을 짓더니 곧 먹으라는 말과 함께 유리잔에 제 눈물을 담아 내밀었다."}]}, {"label": "병에 대한 정보를 찾는다", "kind": "아가페", "pts": 2, "react": [{"who": "", "text": "나는 밤새 탐사원3의 물수건을 갈아주며 간병했다. 3시간이 지난 시점부터 탐사원3의 열은 펄펄 끓기 시작했다. 정신이 오락가락 하는 것 같아 보였다. 탐사선 내의 전산을 뒤져가며 병에 대한 정보를 찾기 위해 고군분투했다. 나는 정말 간절히, 탐사원3을 살리고 싶었다."}, {"who": "■■■", "text": "이제 슬슬 피곤하지 않아? 왜 이렇게까지 해?"}, {"who": "나", "text": "··· 탐사원3이 죽지 않았으면 좋겠어."}, {"who": "", "text": "그것은 우리를 의문스레 뻔히 내려다보았다. 그것은 탐탁치 않은 표정을 짓더니 곧 먹이라는 말과 함께 유리잔에 제 눈물을 담아 내밀었다."}]}]}, {"t": "box", "who": "", "text": "그것의 눈물을 먹고 30분 가량 뒤, 탐사원3의 열이 천천히 내려갔다."}], [{"t": "banner", "text": "DAY 5  ■■■의 생일"}, {"t": "box", "who": "", "text": "탐사원3은 무사히 회복했다. 후유증도 남지 않아 오랜만에 탐사선 안은 활기가 돌았다. 모두가 탐사원3을 둘러싸고 안부 인사를 나눌 때 그것이 다가왔다."}, {"t": "box", "who": "■■■", "text": "오늘은 내가 태어난 날이야. 너흰 이걸 생일이라고 부르지?"}, {"t": "box", "who": "■■■", "text": "이런 날은 특별한 날이라고 들었어."}, {"t": "box", "who": "", "text": "잠깐의 당혹스러움이 선내에 퍼졌다. 이내 탐사원들은 어색한 웃음을 지으며 그것에게 생일 축하한다는 말을 전했다. 그것은 고개를 내저으며 대답했다."}, {"t": "box", "who": "■■■", "text": "그런거 말구. 나도 생일을 특별한 날로 보낼 수 있게 해줘."}, {"t": "choose", "q": "생일을 어떻게 축하해줄까?", "opts": [{"label": "반지를 선물한다", "kind": "집착", "pts": 3, "react": [{"who": "", "text": "우리는 그것에게 생일 선물을 주기로 결정했다. 무엇을 줄지 고민하다 그것의 거대한 손이 생각났다."}, {"who": "", "text": "하얗고 부드러운 살결에 반지가 들어가면 예쁠 것이라고 생각했다."}, {"who": "", "text": "탐사선 내의 금속을 모아 용접을 시작했다. 이렇게 큰 반지를 만들어보는 것도, 용접으로 반지를 만드는 것도 처음이었다."}, {"who": "", "text": "사람들은 반지가 아니라 굴렁쇠를 만드는 기분이라며 웃었다."}, {"who": "나", "text": "생일 축하해. 이건 우리 선물이야. 손가락에 끼우는 장신구인데, 마음에 들어?"}, {"who": "", "text": "그것은 우리가 만든 반지를 손가락에 끼웠다. 그것이 손을 움직일 때 마다 반질반질 빛이 반사되어 빛났다. 잔뜩 상기된 볼이 그것의 마음을 대변했다."}, {"who": "■■■", "text": "응. 맘에 들어. 이거 정말 예쁘다!"}]}, {"label": "편지를 쓴다", "kind": "우정", "pts": 3, "react": [{"who": "", "text": "우리는 그것에게 편지를 써주기로 결정했다. 학창시절 쓰던 전지 편지가 아이디어로 나왔다. 종이를 이어붙여 그것이 볼 수 있을 정도 크기의 편지지를 만들었다."}, {"who": "", "text": "탐사원들이 한마디 씩 적어넣자 종이는 어느새 꽉 찼다."}, {"who": "", "text": "생일 축하해, 행복한 하루가 되길, 맛있는거 먹어! ···."}, {"who": "", "text": "나는 우리집 주소를 적었다."}, {"who": "", "text": "'대한민국 00시 00동 132-22 301호. 나는 너에게 꽤 정이 든 것 같아. 나아중에 이 주소로 무슨 신호라도 보내줘.'"}, {"who": "나", "text": "생일 축하해. 이건 우리 선물이야. 우리는 글로 마음을 전하기도 하거든. 마음에 들어?"}, {"who": "■■■", "text": "···! 이런건 처음 받아봐. 마음에 들어! 고마워."}]}, {"label": "꽃다발을 선물한다", "kind": "성애", "pts": 3, "react": [{"who": "", "text": "우리는 그것에게 꽃다발을 주기로 결정했다. 진짜 꽃을 구할수는 없으니 탐사선 안에 있던 종이를 모아 종이 꽃을 접기 시작했다. 탐사원들이 모두 모여 접으니 금세 근사한 조화 꽃다발이 완성됐다."}, {"who": "나", "text": "생일 축하해. 이건 우리 선물이야."}, {"who": "나", "text": "지구에는 꽃이라는 식물이 있거든. 예쁜 색과 모양을 갖고 있고 좋은 향기도 나서 좋아하는 상대에게 이렇게 묶음 다발로 만들어서 선물하곤 해."}, {"who": "■■■", "text": "예뻐! 진짜 꽃은 이것보다 훨씬 예쁘다는거지? 고마워."}]}, {"label": "케이크를 만든다", "kind": "아가페", "pts": 3, "react": [{"who": "", "text": "우리는 그것에게 케이크를 만들어주기로 결정했다. 진짜 케이크를 만들수는 없으니 탐사선 안에 있던 비상 식량 등을 끌어모아 형태만 비슷한 유사 케이크를 만들었다. 맛도 우주 식량인 것을 감안하면 나쁘지 않았다. 만들어진 케이크 위에 종이로 만든 초와 촛불을 꽂아주었다."}, {"who": "나", "text": "생일 축하해. 이건 우리 선물이야. 지구에서는 생일에 케이크를 먹거든. 원래라면 부드러운 빵 시트 위에 달콤한 크림을 올리겠지만···. 이것도 맛은 나쁘지 않아."}, {"who": "■■■", "text": "이거 너네 식량으로 만든거야? ··· 고마워. 맘에 들어."}]}]}]], "judgeIntro": [{"t": "banner", "text": "RESULT  ■■■의 결론"}, {"t": "box", "who": "", "text": "탐사선이 그것에게 묶인지도 5일이 지났다."}, {"t": "box", "who": "", "text": "우리는 그것이 사랑을 이해했는지 아무도 알지 못했다. 다만 그것의 행동과 말들은 처음 봤을때와는 미묘하게 달라져있었다."}, {"t": "box", "who": "", "text": "그것은 우리를 바라보며 말했다."}, {"t": "box", "who": "■■■", "text": "나는 이제 사랑이 뭔지 알 것 같아. 들어줄래?"}], "endings": {"집착": [{"t": "box", "who": "■■■", "text": "사랑은 말이야, 함께 있는 시간이야."}, {"t": "box", "who": "■■■", "text": "너희는 모두 사랑하는 사람과 떨어지기 싫어하잖아."}, {"t": "box", "who": "■■■", "text": "나도 그동안 너희를 보면서 너희를 사랑하게 된 것 같아."}, {"t": "box", "who": "■■■", "text": "그러니까, 너희는 아무도 돌아가지 못 해."}, {"t": "box", "who": "", "text": "탐사선 내부는 다시금 혼란스러워졌다. 고성이 섞인 항의가 빗발쳤으나 그것은 아랑곳도 하지 않았다."}, {"t": "box", "who": "", "text": "우주의 별이 내뿜는 빛이 서서히 약소해졌다. 창 밖에서는 그것의 머리카락이 살랑 살랑 흔들렸다."}, {"t": "box", "who": "", "text": "탐사선 다솜은 다시는 지구로 돌아가지 않는다. 탐사선 다솜은 그것의 품에서 살아갈 것이다."}, {"t": "end", "title": "1. 품 속의 사랑"}], "우정": [{"t": "box", "who": "■■■", "text": "사랑은 말이야, 언제 어디에 있어도 항상 생각하는 마음이야."}, {"t": "box", "who": "■■■", "text": "꾸준히 근황을 전하고 싶어하고, 궁금해하고."}, {"t": "box", "who": "■■■", "text": "안부를 물어보는 그런 마음 말이야."}, {"t": "box", "who": "", "text": "그것은 우리가 지구로 돌아가도 통신을 주고 받고 싶다고 말했다."}, {"t": "box", "who": "", "text": "우주의 시간과 지구의 시간은 아주 다르니, 우주에서 신호를 보내면 언제 도착할지 모른다고 말해주었으나 그것은 활짝 웃으며 사랑이라는 마음은 그런 것에 얽매이는 것이 아니라고 답했다."}, {"t": "box", "who": "", "text": "그것은 통신 수단을 전달 받자 또 보자며 탐사선 다솜을 지구 방향으로 밀어주었다. 우리는 창 밖으로 멀어지는 그것에게 손을 흔들었다."}, {"t": "end", "title": "2. 별 너머의 안부"}], "아가페": [{"t": "box", "who": "■■■", "text": "사랑은 말이야, 타인을 진심으로 생각하는 마음이야."}, {"t": "box", "who": "■■■", "text": "이걸 알게된 순간부터 나는 아마 홀로 이 우주에 남는게 괴로워지겠지."}, {"t": "box", "who": "■■■", "text": "그래도 말이야, 너희는 항상 집으로 돌아가고 싶어했잖아."}, {"t": "box", "who": "■■■", "text": "이 감정을 이해한걸 후회하진 않아."}, {"t": "box", "who": "", "text": "그것은 언젠가 또 봤으면 좋겠다는 말과 함께 탐사선 다솜을 지구 방향으로 밀어주었다. 우리는 묘한 감정을 느끼며 멀어지는 그것에게 손을 흔들었다."}, {"t": "end", "title": "4. 홀로 남은 것"}], "성애": {"common": [{"t": "box", "who": "■■■", "text": "사랑은 말이야, 떨리는 마음이야."}, {"t": "box", "who": "■■■", "text": "유독 널 보면 이 이상한 기분이 커져."}, {"t": "box", "who": "■■■", "text": "네가 나에게 특별한 대우를 해준 것도 사실이잖아."}, {"t": "box", "who": "■■■", "text": "이 마음에 대해서 더 자세히 알아가고 싶어. 네가 옆에서 더 알려주길 바라."}, {"t": "pick", "q": "나는 어떻게 할까", "labels": ["그것의 곁에 남는다", "돌려보내달라고 한다"], "i": 0}], "A": [{"t": "box", "who": "", "text": "나는 어떤 기분이었을까. 어떤 태도와 마음으로 그것을 대했을까. 그것의 말을 듣는 순간 심장이 쿵 내려앉은 기분이었다. 나 또한 이 마음을 자세히 정의하지 않으면 평생을 후회할 것 같다는 불안감이 몰려왔다."}, {"t": "box", "who": "나", "text": "··· 그래. 나도 그래. 나는 네 옆에 남을게."}, {"t": "box", "who": "", "text": "그것은 환하게 웃었다. 달빛을 닮은 웃음이었다. 그것은 약속대로 탐사선 다솜을 지구로 돌려보내주었다. 나는 그것의 곁에 남았다. 아마도 오랜 시간동안 그것과 함께하겠지."}, {"t": "end", "title": "3-A. 함께하는 연인"}], "B": [{"t": "box", "who": "나", "text": "나는···. 나는, 그저 네가 원하는 목적을 이루면 우릴 돌려보내줄거라고 생각했어. 이곳에 남을리가 없잖아. 돌려보내줘."}, {"t": "box", "who": "", "text": "내 말이 끝나기 무섭게 그것은 크게 분노했다. 생글생글 웃던 얼굴은 온데간데 없었다. 온 몸에 실핏줄이 핏 핏 솟았다. 굉음이 울리고 탐사선의 모든 경보음이 시끄럽게 울렸다. 시야가 하얗게 번졌다. 이명과 함께 의식이 흐려졌다."}, {"t": "end", "title": "3-B. 침묵"}]}}, "closing": "사랑은 다양한 형태로 존재하고 있습니다. 우리는 그런 사랑을 복잡하면서도 단순하게 느끼고 여러가지 의도로 정의하곤 합니다. 살아가며 많은 형태를 갖춘 사랑을 접할 수 있는 행운이 있길 바랍니다."};
-
 const LOVE_TYPES = ["아가페", "우정", "성애", "집착"];
 const ALIEN = "■■■";
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TYPE_MS = reduced ? 0 : 24;
 
-let scores, history, queue, lastKind;
-let typing = null;     // {timer, full}
-let waitFn = null;     // 다음 입력(클릭)에서 실행할 함수
-let bannerTimer = null;
+let scores, history, queue, lastKind, dayNo = 0;
+let endLock = false, typing = null, waitFn = null, bannerTimer = null, menuSel = 0, menuPick = null;
 
-function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+/* ───────── 1비트 디더링 그림 ───────── */
+const W = 128, H = 96;
+const DARK = [20,18,28], LIGHT = [234,232,208], ACCENT = [224,160,80], CYAN = [127,224,208];
+const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + .5) / 16);
+const hash = (x, y) => { let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+const scene = { bg: "planet", alien: false };
+
+function bgValue(x, y, t){
+  let v = .10 + .22 * Math.pow(y / H, 2);
+  const s = hash(x, y);
+  if (scene.bg === "nebula"){
+    const n = Math.sin(x * .09 + Math.sin(y * .06 + t * .0004) * 3) * .5 + Math.sin(y * .11 - x * .04) * .5;
+    v += Math.max(0, n) * .55;
+  }
+  if (scene.bg === "ward") v *= .7;
+  if (scene.bg === "party" && s > .985) return .95;
+  if (scene.bg === "planet"){
+    const dx = x - 34, dy = y - 62, d = Math.hypot(dx, dy);
+    if (d < 24){ const l = Math.max(0, (-dx * .6 - dy * .5) / 24 + .25); return .1 + .85 * Math.min(1, l) + .1 * (hash(x >> 1, y >> 1) - .5); }
+  }
+  if (s > .992 && Math.sin(t * .003 + x * 7 + y * 3) > -.3) return 1;       // 별
+  return v;
+}
+
+// 외계인: 후광, 하얀 머리카락(망토), 얼굴, 눈. 반환: 밝기, 또는 색(배열)
+function alienValue(x, y, t){
+  const dx = x - 64;
+  const halo = Math.pow(dx / 21, 2) + Math.pow((y - 13) / 5, 2);
+  if (halo > .7 && halo < 1.15) return 1;
+  const sway = 2 * Math.sin(y * .28 + t * .0012);
+  const hw = y >= 24 ? Math.min(46, 15 + (y - 24) * .62) + sway : 0;
+  const head = Math.pow(dx / 13, 2) + Math.pow((y - 35) / 16, 2);
+  if (head < 1){
+    const blink = (t % 3600) < 160;
+    for (const ex of [-6, 6]){
+      const e = Math.pow((dx - ex) / 2.8, 2) + Math.pow((y - 37) / (blink ? .6 : 1.9), 2);
+      if (e < 1) return blink ? 0 : ACCENT;
+    }
+    if (y === 44 && Math.abs(dx) < 3) return 0;
+    return .92 - .38 * Math.max(0, dx / 13) - .12 * Math.max(0, (y - 40) / 14);
+  }
+  if (y >= 24 && Math.abs(dx) < hw){
+    const edge = Math.abs(dx) / hw;
+    return Math.max(.12, .62 + .28 * Math.sin(dx * .85 + Math.sin(y * .1) * 2) - .45 * edge * edge);
+  }
+  return null;
+}
+
+function renderScene(cv, t, withAlien){
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    let v = bgValue(x, y, t), col = null;
+    if (withAlien){
+      const a = alienValue(x, y, t);
+      if (Array.isArray(a)) col = a; else if (a !== null) v = a;
+    }
+    if (!col) col = v > BAYER[(y & 3) * 4 + (x & 3)] ? LIGHT : DARK;
+    const i = (y * W + x) * 4;
+    d[i] = col[0]; d[i+1] = col[1]; d[i+2] = col[2]; d[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+let lastFrame = 0;
+function loop(t){
+  if (t - lastFrame > 160){
+    lastFrame = t;
+    if ($("title").classList.contains("on")) renderScene($("cvTitle"), t, true);
+    else if ($("game").classList.contains("on")) renderScene($("cvGame"), t, scene.alien);
+    else renderScene($("cvEnd"), t, true);
+  }
+  if (!reduced) requestAnimationFrame(loop);
+}
+
+/* ───────── 게임 진행 ───────── */
+function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); renderNow(); }
+function renderNow(){ requestAnimationFrame(t => { lastFrame = 0; loop(t); }); }
 
 function reset(){
-  scores = {}; history = []; lastKind = null;
+  scores = {}; history = []; lastKind = null; dayNo = 0;
+  scene.bg = "planet"; scene.alien = false;
   LOVE_TYPES.forEach(k => scores[k] = 0);
   queue = [
     ...STORY.prologue,
@@ -145,7 +209,6 @@ function reset(){
   ];
 }
 
-// 동점이면 가장 나중에 고른 사랑이 이긴다
 function leader(){
   const top = Math.max(...Object.values(scores));
   const tied = LOVE_TYPES.filter(k => scores[k] === top);
@@ -154,19 +217,22 @@ function leader(){
   return tied[0];
 }
 
+const DAY_BG = {1:"space", 2:"space", 3:"nebula", 4:"ward", 5:"party"};
+
 function step(){
-  waitFn = null;
+  waitFn = null; menuPick = null;
   const ev = queue.shift();
   if (!ev) return;
   $("choices").style.display = "none";
   switch (ev.t){
-    case "day":   $("day").textContent = `DAY ${ev.n}/5`; return step();
+    case "day":
+      dayNo = ev.n; $("hud").textContent = `DAY ${ev.n}/5`; scene.bg = DAY_BG[ev.n]; return step();
     case "banner": return showBanner(ev.text);
-    case "box":   return showBox(ev.who, ev.text);
-    case "choose":return showChoices(ev.q, ev.opts.map(o => o.label), i => {
+    case "box":    return showBox(ev.who, ev.text);
+    case "choose": return showChoices(ev.q, ev.opts.map(o => o.label), i => {
       const o = ev.opts[i];
       scores[o.kind] += o.pts; history.push(o.kind);
-      if ($("day").textContent.startsWith("DAY 4")) lastKind = o.kind;
+      if (dayNo === 4) lastKind = o.kind;
       queue.unshift(...o.react.map(r => ({t:"box", who:r.who, text:r.text})));
       step();
     });
@@ -175,9 +241,7 @@ function step(){
       return step();
     case "judge": {
       const k = leader(), e = STORY.endings[k];
-      if (k === "성애"){
-        queue.unshift(...e.common);
-      } else queue.unshift(...e);
+      queue.unshift(...(k === "성애" ? e.common : e));
       return step();
     }
     case "pick": return showChoices(ev.q, ev.labels, i => {
@@ -192,102 +256,86 @@ function showBanner(text){
   $("dialog").style.display = "none";
   const card = $("bannerCard");
   card.textContent = text; card.style.display = "block";
-  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
-  const go = () => {
-    clearTimeout(bannerTimer);
-    card.style.display = "none"; $("dialog").style.display = "";
-    step();
-  };
+  const go = () => { clearTimeout(bannerTimer); card.style.display = "none"; $("dialog").style.display = ""; step(); };
   bannerTimer = setTimeout(go, 1800);
   waitFn = go;
 }
 
 function showBox(who, text){
   $("bannerCard").style.display = "none";
+  if (!scene.alien && (who === ALIEN || text.includes("거대한 인어를 닮은"))) scene.alien = true;
+  if (text.includes("시야가 하얗게")){
+    const vb = $("viewbox"); vb.classList.remove("flash"); void vb.offsetWidth; vb.classList.add("flash");
+  }
   const d = $("dialog");
   d.style.display = "";
   d.classList.remove("ready");
   d.classList.toggle("alien", who === ALIEN);
   d.classList.toggle("narr", !who);
-  $("speaker").textContent = who;
+  $("speaker").textContent = who ? who + ": " : "";
   const t = $("text"); t.textContent = "";
   const chars = [...text]; let i = 0;
-  const finishTyping = () => {
-    clearInterval(typing.timer);
-    t.textContent = text; typing = null;
-    d.classList.add("ready");
-    waitFn = step;
+  const done = () => {
+    clearInterval(typing.timer); t.textContent = text; typing = null;
+    d.classList.add("ready"); waitFn = step;
   };
-  if (TYPE_MS === 0){ typing = {timer:0}; return finishTyping(); }
-  typing = {timer: setInterval(() => {
-    t.textContent += chars[i++];
-    if (i >= chars.length) finishTyping();
-  }, TYPE_MS)};
-  waitFn = finishTyping;      // 글자가 나오는 중 클릭하면 한 번에 표시
+  if (TYPE_MS === 0){ typing = {timer:0}; return done(); }
+  typing = {timer: setInterval(() => { t.textContent += chars[i++]; if (i >= chars.length) done(); }, TYPE_MS)};
+  waitFn = done;
 }
+
+function paintSel(){ document.querySelectorAll("#choices .opt").forEach((b, i) => b.classList.toggle("sel", i === menuSel)); }
 
 function showChoices(q, labels, onPick){
   $("bannerCard").style.display = "none";
   $("dialog").style.display = "none";
   const c = $("choices"); c.innerHTML = ""; c.style.display = "flex";
   const h = document.createElement("div"); h.className = "q"; h.textContent = q; c.appendChild(h);
+  c.dataset.lock = "1"; setTimeout(() => delete c.dataset.lock, 350);   // Enter 연타로 잘못 고르는 것 방지
+  menuSel = 0;
+  const choose = i => { if (c.dataset.lock) return; c.style.display = "none"; $("dialog").style.display = ""; menuPick = null; waitFn = null; onPick(i); };
   labels.forEach((label, i) => {
-    const b = document.createElement("button"); b.className = "btn";
-    b.innerHTML = `<b>${i+1}.</b>`; b.append(label);
-    b.onclick = e => { e.stopPropagation(); if (!c.dataset.lock) pickDone(i); };
+    const b = document.createElement("button"); b.className = "opt";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = `${i+1}.`;
+    b.append(n, label);
+    b.onclick = e => { e.stopPropagation(); menuSel = i; paintSel(); choose(i); };
+    b.onmouseenter = () => { menuSel = i; paintSel(); };
     b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") e.preventDefault(); };
     c.appendChild(b);
   });
-  const pickDone = i => { c.style.display = "none"; $("dialog").style.display = ""; waitFn = null; onPick(i); };
-  waitFn = null;
-  c._keys = i => { if (i < labels.length && !c.dataset.lock) pickDone(i); };
-  // 넘기려고 누르던 Enter 연타가 선택지를 눌러 버리지 않게, 잠깐 입력을 막는다
-  c.dataset.lock = "1"; setTimeout(() => delete c.dataset.lock, 350);
+  menuPick = { count: labels.length, choose };
+  waitFn = null; paintSel();
 }
 
 function finish(title){
   $("endTitle").textContent = title;
   $("closing").textContent = STORY.closing;
+  endLock = true; setTimeout(() => endLock = false, 1500);   // 연타한 Enter 로 바로 재시작되지 않게
   show("ending");
 }
 
 function advance(){ if (waitFn) waitFn(); }
-
 $("dialog").addEventListener("click", advance);
 $("bannerCard").addEventListener("click", advance);
+
 document.addEventListener("keydown", e => {
-  const c = $("choices");
-  if (!$("game").classList.contains("on")) return;
-  if (c.style.display === "flex"){
-    if (/^[1-9]$/.test(e.key) && c._keys) c._keys(+e.key - 1);
+  if (menuPick){
+    if (/^[1-9]$/.test(e.key) && +e.key <= menuPick.count) menuPick.choose(+e.key - 1);
+    else if (e.key === "ArrowDown" || e.key === "s"){ menuSel = (menuSel + 1) % menuPick.count; paintSel(); e.preventDefault(); }
+    else if (e.key === "ArrowUp" || e.key === "w"){ menuSel = (menuSel + menuPick.count - 1) % menuPick.count; paintSel(); e.preventDefault(); }
+    else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); menuPick.choose(menuSel); }
     return;
   }
-  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); advance(); }
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if ($("title").classList.contains("on")){ e.preventDefault(); return startGame(); }
+  if ($("ending").classList.contains("on")){ e.preventDefault(); return endLock || startGame(); }
+  if ($("game").classList.contains("on")){ e.preventDefault(); advance(); }
 });
 
-function startGame(){ reset(); $("day").textContent = "PROLOGUE"; show("game"); step(); }
+function startGame(){ reset(); $("hud").textContent = "PROLOGUE"; show("game"); step(); }
 $("start").onclick = startGame;
 $("again").onclick = startGame;
-
-// 별 배경
-(function(){
-  const cv = $("stars"), ctx = cv.getContext("2d"); let stars = [];
-  function resize(){
-    cv.width = innerWidth; cv.height = innerHeight;
-    stars = Array.from({length: Math.round(innerWidth*innerHeight/6000)}, () => ({
-      x:Math.random()*cv.width, y:Math.random()*cv.height, r:Math.random()*1.4+.2, p:Math.random()*6.28, s:Math.random()*.02+.005}));
-    draw(0);
-  }
-  function draw(t){
-    ctx.clearRect(0,0,cv.width,cv.height);
-    for (const s of stars){
-      ctx.globalAlpha = .35 + .65*Math.abs(Math.sin(s.p + t*s.s*.06));
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.28); ctx.fill();
-    }
-    if (!reduced) requestAnimationFrame(draw);
-  }
-  addEventListener("resize", resize); resize();
-})();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
