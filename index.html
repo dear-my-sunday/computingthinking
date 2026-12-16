@@ -7,10 +7,10 @@
 <meta name="description" content="우주에서 외계인에게 붙잡힌 탐사대가 5일간 사랑을 알려주는 분기형 스토리텔링 게임">
 <meta property="og:title" content="사랑을 알려줘!">
 <meta property="og:description" content="외계인도 사랑이 알고 싶을 수 있잖아요">
-<meta name="theme-color" content="#14121c">
+<meta name="theme-color" content="#000000">
 <style>
 @font-face{font-family:"Mona10x12";src:url("fonts/Mona10x12-sub.woff2") format("woff2");font-display:swap}
-:root{--dark:#14121c;--light:#eae8d0;--dim:#8d8a9a;--accent:#e0a050;--alien:#7fe0d0}
+:root{--dark:#000;--light:#fff;--dim:#8a8a8a;--accent:#fff;--alien:#fff}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
@@ -21,7 +21,7 @@ body{
 }
 /* 아주 옅은 주사선 */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
-  background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.35) 2px 3px)}
 #app{height:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;
   padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));gap:12px}
 .screen{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}
@@ -59,11 +59,11 @@ canvas.view{display:block;width:100%;image-rendering:pixelated;image-rendering:c
 #bannerCard{display:none;text-align:center;font-size:24px;letter-spacing:.14em;
   padding:26px 12px;margin:auto 0}
 #dialog{cursor:pointer;position:relative;min-height:152px;padding-bottom:28px}
-#speaker{color:var(--accent);font-weight:700}
+#speaker{background:var(--light);color:var(--dark);padding:0 8px;margin-right:6px;font-weight:700}
 #speaker:empty{display:none}
-#dialog.alien #speaker{color:var(--alien)}
+#dialog.alien #speaker{background:none;color:var(--light);outline:2px solid var(--light);outline-offset:-2px}
 #text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
-#dialog.narr #text{color:#d9d7c0}
+#dialog.narr #text{color:#d8d8d8}
 #next{position:absolute;right:14px;bottom:6px;color:var(--accent);opacity:0}
 #dialog.ready #next{opacity:1;animation:blink .9s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -121,7 +121,7 @@ let endLock = false, typing = null, waitFn = null, bannerTimer = null, menuSel =
 
 /* ───────── 1비트 디더링 그림 ───────── */
 const W = 128, H = 96;
-const DARK = [20,18,28], LIGHT = [234,232,208], ACCENT = [224,160,80], CYAN = [127,224,208];
+const DARK = [0,0,0], LIGHT = [255,255,255], ACCENT = [0,0,0];   // 완전 흑백 (눈은 검정)
 const BAYER = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5].map(v => (v + .5) / 16);
 const hash = (x, y) => { let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
 const scene = { bg: "planet", alien: false };
